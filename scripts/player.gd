@@ -20,7 +20,17 @@ func _physics_process(delta: float) -> void:
     if touch_controls == null:
         touch_controls = get_tree().get_first_node_in_group("touch_controls")
 
-    var keyboard_input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    var keyboard_input := Vector2.ZERO
+    if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+        keyboard_input.x -= 1.0
+    if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+        keyboard_input.x += 1.0
+    if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+        keyboard_input.y -= 1.0
+    if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+        keyboard_input.y += 1.0
+    keyboard_input = keyboard_input.normalized()
+
     var stick_input := Vector2.ZERO
     if touch_controls != null:
         stick_input = touch_controls.move_vector
