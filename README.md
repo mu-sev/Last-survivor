@@ -1,33 +1,32 @@
 # LAST SURVIVOR
 
-A third-person 3D survival adventure for Android.
+A third-person 3D survival adventure designed for Android phones.
 
-## Current development setup
-- Engine: Godot 4 (Android editor workflow)
-- Target: Android phones
-- Camera: Third-person
-- Visual target: Mid-range realistic style
-- World: Open-world design, streamed/loaded in manageable areas
-- First milestone: A small playable prototype
+## Browser prototype (new development path)
+The project now includes a browser-based 3D prototype in `web/`, built with Three.js. It is designed to run on mobile browsers and later be packaged as an Android APK using a web-to-Android wrapper such as Capacitor.
 
-> The project is being bootstrapped on a phone. Godot is used for on-device editing because the Unity Editor is not supported as a full Android-phone workflow. The game design remains portable in concept.
+### Browser controls
+- Left virtual joystick: move.
+- Drag on the right side: rotate the camera.
+- Desktop fallback: WASD or arrow keys.
 
-## Prototype 01 — playable greybox
-- Third-person capsule player with collision.
-- Follow camera with touch drag to orbit.
-- Virtual joystick on the lower-left side of the screen.
-- WASD/arrow-key fallback for desktop testing.
-- Flat test island with solid supply-crate obstacles.
-- Basic on-screen prototype title and control hint.
+### Run locally
+Open `web/index.html` through a local web server. The Three.js module is loaded from a CDN, so an internet connection is required.
 
-This is the first movement test, not the finished game. Character art, animations, gathering, survival meters, save/load, and expanded world areas come in later milestones.
+### Publish with GitHub Pages
+The workflow in `.github/workflows/pages.yml` deploys the contents of `web/` when web files change on the `main` branch. In the repository, enable **Settings → Pages → Build and deployment → Source: GitHub Actions** if Pages has not been enabled before. After the workflow succeeds, GitHub will show the published URL in Settings → Pages.
 
-## Project structure
-- `scenes/` — game scenes
-- `scripts/` — GDScript logic
-- `assets/` — models, textures, audio
-- `ui/` — interface scenes
-- `docs/` — design and development notes
+## Android APK plan
+1. Stabilize and test the browser build on the target phone.
+2. Add a Capacitor Android wrapper.
+3. Build and sign an APK through an Android build environment.
+The APK is a later step; the current web prototype is not an APK yet.
 
-## Opening the project
-Install/open Godot 4 on Android, import this repository folder as a project, then open `project.godot`.
+## Legacy Godot prototype
+The original Godot prototype is retained in the repository under `project.godot`, `scenes/`, and `scripts/`. The browser version is the active direction going forward.
+
+## Current web prototype features
+- 3D third-person camera and capsule character.
+- Mobile virtual joystick and right-side camera drag.
+- Basic outdoor terrain, crates, trees, lighting, and shadows.
+- Keyboard controls for desktop testing.
