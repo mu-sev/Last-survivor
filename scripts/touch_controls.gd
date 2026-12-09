@@ -4,49 +4,80 @@ var move_vector: Vector2 = Vector2.ZERO
 var look_delta: Vector2 = Vector2.ZERO
 var joystick_finger: int = -1
 var look_finger: int = -1
-var joystick_origin: Vector2 = Vector2(135.0, 0.0)
+var joystick_origin: Vector2 = Vector2.ZERO
 var joystick_current: Vector2 = Vector2.ZERO
+var mouse_look_active: bool = false
+
 const JOYSTICK_RADIUS: float = 82.0
+const JOYSTICK_MARGIN: float = 145.0
+const LEFT_ZONE_RATIO: float = 0.48
 
 func _ready() -> void:
     add_to_group("touch_controls")
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    mouse_filter = Control.MOUSE_FILTER_STOP
+    # Read input globally so the full-screen HUD cannot swallow touch events
+    # before the joystick and camera controls receive them.
+    mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _reset_joystick()
 
 func _process(_delta: float) -> void:
-    joystick_origin = Vector2(135.0, size.y - 145.0)
+    if size.x > 0.0 and size.y > 0.0:
+        joystick_origin = Vector2(135.0, size.y - JOYSTICK_MARGIN)
     queue_redraw()
 
-func _gui_input(event: InputEvent) -> void:
-    if event is InputEventScreenTouch:
-        if event.pressed:
-            if event.position.x < size.x * 0.48 and joystick_finger == -1:
-                joystick_finger = event.index
-                _update_joystick(event.position)
-            elif event.position.x >= size.x * 0.48 and look_finger == -1:
-                look_finger = event.index
+func _input(event: InputEvent) -> void:
+    var local_event := make_input_local(event)
+
+    if local_event is InputEventScreenTouch:
+        var touch := local_event as InputEventScreenTouch
+        if touch.pressed:
+            if touch.position.x < size.x * LEFT_ZONE_RATIO and joystick_finger == -1:
+                joystick_finger = touch.index
+                _update_joystick(touch.position)
+            elif touch.position.x >= size.x * LEFT_ZONE_RATIO and look_finger == -1:
+                look_finger = touch.index
         else:
-            if event.index == joystick_finger:
+            if touch.index == joystick_finger:
                 joystick_finger = -1
                 move_vector = Vector2.ZERO
                 joystick_current = Vector2.ZERO
-            if event.index == look_finger:
+            if touch.index == look_finger:
                 look_finger = -1
-    elif event is InputEventScreenDrag:
-        if event.index == joystick_finger:
-            _update_joystick(event.position)
-        elif event.index == look_finger:
-            look_delta += event.relative
-    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-        if event.pressed and event.position.x < size.x * 0.48 and joystick_finger == -1:
-            joystick_finger = 0
-            _update_joystick(event.position)
-        elif not event.pressed and joystick_finger == 0:
-            joystick_finger = -1
-            move_vector = Vector2.ZERO
-            joystick_current = Vector2.ZERO
-    elif event is InputEventMouseMotion and joystick_finger == 0:
-        _update_joystick(event.position)
+
+    elif local_event is InputEventScreenDrag:
+        var drag := local_event as InputEventScreenDrag
+        if drag.index == joystick_finger:
+            _update_joystick(drag.position)
+        elif drag.index == look_finger:
+            look_delta += drag.relative
+
+    elif local_event is InputEventMouseButton:
+        var button := local_event as InputEventMouseButton
+        if button.button_index == MOUSE_BUTTON_LEFT:
+            if button.pressed:
+                if button.position.x < size.x * LEFT_ZONE_RATIO and joystick_finger == -1:
+                    joystick_finger = 0
+                    _update_joystick(button.position)
+                elif button.position.x >= size.x * LEFT_ZONE_RATIO:
+                    mouse_look_active = true
+            else:
+                if joystick_finger == 0:
+                    joystick_finger = -1
+                    move_vector = Vector2.ZERO
+                    joystick_current = Vector2.ZERO
+                mouse_look_active = false
+
+    elif local_event is InputEventMouseMotion:
+        var motion := local_event as InputEventMouseMotion
+        if joystick_finger == 0:
+            _update_joystick(motion.position)
+        elif mouse_look_active:
+            look_delta += motion.relative
+
+func _reset_joystick() -> void:
+    joystick_origin = Vector2(135.0, size.y - JOYSTICK_MARGIN)
+    joystick_current = Vector2.ZERO
+    move_vector = Vector2.ZERO
 
 func _update_joystick(position: Vector2) -> void:
     var offset := position - joystick_origin
@@ -63,8 +94,7 @@ func consume_look_delta() -> Vector2:
 func _draw() -> void:
     draw_circle(joystick_origin, JOYSTICK_RADIUS, Color(0.08, 0.1, 0.12, 0.30))
     draw_arc(joystick_origin, JOYSTICK_RADIUS, 0.0, TAU, 48, Color(0.85, 0.9, 0.95, 0.55), 3.0)
-    var knob_position := joystick_origin + joystick_current
-    draw_circle(knob_position, 34.0, Color(0.75, 0.82, 0.9, 0.65))
+    draw_circle(joystick_origin + joystick_current, 34.0, Color(0.75, 0.82, 0.9, 0.65))
     draw_string(ThemeDB.fallback_font, Vector2(28.0, 48.0), "LAST SURVIVOR", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 24, Color(1, 1, 1, 0.95))
     draw_string(ThemeDB.fallback_font, Vector2(30.0, 72.0), "PROTOTYPE 01  |  SURVIVAL ZONE", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color(0.9, 0.94, 0.86, 0.85))
     draw_string(ThemeDB.fallback_font, Vector2(size.x - 190.0, size.y - 72.0), "DRAG TO LOOK", HORIZONTAL_ALIGNMENT_CENTER, 170.0, 16, Color(1, 1, 1, 0.8))
