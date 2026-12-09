@@ -65,4 +65,6 @@ func _draw() -> void:
     draw_arc(joystick_origin, JOYSTICK_RADIUS, 0.0, TAU, 48, Color(0.85, 0.9, 0.95, 0.55), 3.0)
     var knob_position := joystick_origin + joystick_current
     draw_circle(knob_position, 34.0, Color(0.75, 0.82, 0.9, 0.65))
-    draw_string(ThemeDB.fallback_font, Vector2(size.x - 180.0, size.y - 72.0), "Drag to look", HORIZONTAL_ALIGNMENT_CENTER, 170.0, 16, Color(1, 1, 1, 0.8))
+    draw_string(ThemeDB.fallback_font, Vector2(28.0, 48.0), "LAST SURVIVOR", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 24, Color(1, 1, 1, 0.95))
+    draw_string(ThemeDB.fallback_font, Vector2(30.0, 72.0), "PROTOTYPE 01  |  SURVIVAL ZONE", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Color(0.9, 0.94, 0.86, 0.85))
+    draw_string(ThemeDB.fallback_font, Vector2(size.x - 190.0, size.y - 72.0), "DRAG TO LOOK", HORIZONTAL_ALIGNMENT_CENTER, 170.0, 16, Color(1, 1, 1, 0.8))
