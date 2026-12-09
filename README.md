@@ -12,14 +12,15 @@ A third-person 3D survival adventure for Android.
 
 > The project is being bootstrapped on a phone. Godot is used for on-device editing because the Unity Editor is not supported as a full Android-phone workflow. The game design remains portable in concept.
 
-## First prototype goals
-1. Third-person player movement.
-2. Follow camera.
-3. Small test environment.
-4. Basic touch controls.
-5. Collectible resource.
-6. Simple health, hunger, and thirst UI.
-7. Local save/load.
+## Prototype 01 — playable greybox
+- Third-person capsule player with collision.
+- Follow camera with touch drag to orbit.
+- Virtual joystick on the lower-left side of the screen.
+- WASD/arrow-key fallback for desktop testing.
+- Flat test island with solid supply-crate obstacles.
+- Basic on-screen prototype title and control hint.
+
+This is the first movement test, not the finished game. Character art, animations, gathering, survival meters, save/load, and expanded world areas come in later milestones.
 
 ## Project structure
 - `scenes/` — game scenes
